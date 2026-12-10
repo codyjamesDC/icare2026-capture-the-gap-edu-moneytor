@@ -305,6 +305,7 @@ export default function PlaceProfile({ profile: p, disclaimer, onClose, preset, 
           <b>{h.action_group}</b>
         </div>
         <dl className="why-next">
+          <dt>Risk score</dt><dd><b>{num(h.risk, 2)}</b> of 1{h.risk_rank != null ? ` · rank ${int(h.risk_rank)}` : ' · not ranked'}</dd>
           <dt>Why</dt><dd>{GROUP_PLAIN[h.action_group]}</dd>
           <dt>Next step</dt><dd>{p.group_action}. <span className="muted">{PRESETS[preset].followUp}</span></dd>
           <dt>Data</dt><dd>{h.coverage_label ?? 'Coverage not available'} · FY {w0}–{w1}</dd>

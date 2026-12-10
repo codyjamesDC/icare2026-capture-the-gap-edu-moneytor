@@ -150,24 +150,26 @@ export function LguTable({ rows, total, sort, desc, onSort, onRow, selected, pag
       <button className="btn ghost sm" disabled={page + 1 >= pages} onClick={() => onPage(page + 1)} aria-label="Next page">Next</button>
     </div>
   )
-  const toggle = <button className="btn ghost sm" onClick={() => setAll(!all)}>{all ? 'Fewer columns' : 'More columns'}</button>
+  const toggle = <button className="btn ghost sm" onClick={() => setAll(!all)}>{all ? 'Back to summary table' : 'Show detailed table'}</button>
   if (!all) {
     return (
       <>
         <div className="table-wrap">
           <table className="data results">
-            <thead><tr><th scope="col">LGU</th><th scope="col">Action group</th><th scope="col">Why</th><th scope="col">Data coverage</th></tr></thead>
+            <thead><tr><th scope="col" className="num">Rank</th><th scope="col">LGU</th><th scope="col" className="num" title="0 to 1; higher means more concern among similar LGUs">Risk score</th><th scope="col">Action group</th><th scope="col">Why</th><th scope="col">Data coverage</th></tr></thead>
             <tbody>
               {rows.map((r) => (
                 <tr key={r.psgc10} className={selected === r.psgc10 ? 'selected' : ''} onClick={() => onRow(r.psgc10)} tabIndex={0}
                   onKeyDown={(e) => e.key === 'Enter' && onRow(r.psgc10)}>
+                  <td className="num">{int(r.risk_rank)}</td>
                   <td><span className="lgu-name">{r.name}</span><small className="sub">{r.province_name ?? r.region_name}</small></td>
+                  <td className="num">{num(r.risk, 2)}</td>
                   <td><span className="group-cell"><i className="dot" style={{ background: GROUP_COLORS[r.action_group] }} />{r.action_group}</span></td>
                   <td className="reason">{GROUP_PLAIN[r.action_group]}</td>
                   <td>{r.coverage_label ?? '—'}</td>
                 </tr>
               ))}
-              {!rows.length && <tr><td colSpan={4} className="muted empty-cell">No LGUs match these filters.</td></tr>}
+              {!rows.length && <tr><td colSpan={6} className="muted empty-cell">No LGUs match these filters.</td></tr>}
             </tbody>
           </table>
         </div>

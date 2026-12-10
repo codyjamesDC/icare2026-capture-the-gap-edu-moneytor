@@ -5,7 +5,7 @@ export type Col = { key: keyof LguRow; label: string; num?: boolean; fmt?: (r: L
 
 const shortRegion = (name: string) => name.replace(/\s*\(.*\)$/, '')
 
-// The full ranking columns, shown after "More columns".
+// The full ranking columns, shown in the detailed table.
 export const LGU_COLUMNS: Col[] = [
   { key: 'risk_rank', label: '#', num: true, fmt: (r) => int(r.risk_rank) },
   { key: 'name', label: 'LGU' },

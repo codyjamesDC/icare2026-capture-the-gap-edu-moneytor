@@ -14,7 +14,7 @@ Associations and flags do not establish inefficiency or wrongdoing.
 
 The browser interface offers **View as** presets for national/regional reviewers and Local School Boards/LGUs. Analyst capabilities are included in the national/regional preset. The selected preset changes presentation and follow-up guidance, never the underlying scores. An LGU profile includes a read-only FY 2019–2025 yearly indicator table; it does not record staff follow-up actions.
 
-The interface has five areas: Overview, Find an LGU, Follow-ups, Explore, and Method & Sources. There is no Simple/Advanced toggle (removed 10 December 2026): pages start with the essentials, and details open where they are needed through “More columns”, expandable evidence sections, and the Parameters panel.
+The interface has five areas: Overview, Find an LGU, Follow-ups, Explore, and Method & Sources. There is no Simple/Advanced toggle (removed 10 December 2026): pages start with the essentials, and details open where they are needed through “Show detailed table”, expandable evidence sections, and the Parameters panel.
 
 ### Features
 
