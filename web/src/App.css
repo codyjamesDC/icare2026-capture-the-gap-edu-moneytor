@@ -704,5 +704,5 @@ details.evidence { margin-top: 8px; }
 
 /* Country name arcing down the western side of the national 2D map. */
 .country-label { fill: var(--muted); font-family: var(--font-display); font-weight: 700; pointer-events: none; user-select: none; }
-.country-overlay { position: absolute; top: 3%; left: 5%; height: 94%; z-index: 1; pointer-events: none; overflow: visible; }
-@media (max-width: 860px) { .country-overlay { left: 0; opacity: .7; } }
+.country-overlay { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; overflow: hidden; }
+@media (max-width: 860px) { .country-overlay { opacity: .7; } }

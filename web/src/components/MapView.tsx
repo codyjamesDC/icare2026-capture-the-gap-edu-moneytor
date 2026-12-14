@@ -31,8 +31,11 @@ type SubplotMap = {
   zoomIn: () => void
   zoomOut: () => void
   jumpTo: (opts: { center: [number, number]; zoom: number; pitch: number }) => void
-  on: (event: 'click', listener: (event: MapClickEvent) => void) => void
-  off: (event: 'click', listener: (event: MapClickEvent) => void) => void
+  on: (event: 'click' | 'move' | 'resize', listener: (event: MapClickEvent) => void) => void
+  off: (event: 'click' | 'move' | 'resize', listener: (event: MapClickEvent) => void) => void
+  project: (coordinate: { lng: number; lat: number }) => { x: number; y: number }
+  getZoom: () => number
+  getContainer: () => HTMLElement
   queryRenderedFeatures: (point: { x: number; y: number }) => { layer?: { type?: string } }[]
 }
 
@@ -219,6 +222,9 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
   const mapEl = useRef<HTMLDivElement | null>(null)
   const wheelEl = useRef<Element | null>(null)
   const clickMap = useRef<SubplotMap | null>(null)
+  const countryMap = useRef<SubplotMap | null>(null)
+  const countryListener = useRef<(() => void) | null>(null)
+  const [countryArc, setCountryArc] = useState<{ path: string; width: number; height: number; size: number } | null>(null)
   const currentClick = useRef(onRegion)
   const bgRegionGeo = regionGeo ?? geoRegion ?? null
 
@@ -238,6 +244,12 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
   useEffect(() => () => {
     clickMap.current?.off('click', clearOnBlankClick)
     clickMap.current = null
+    if (countryMap.current && countryListener.current) {
+      countryMap.current.off('move', countryListener.current)
+      countryMap.current.off('resize', countryListener.current)
+    }
+    countryMap.current = null
+    countryListener.current = null
     wheelEl.current?.removeEventListener('wheel', preventPageScroll)
     wheelEl.current = null
   }, [clearOnBlankClick])
@@ -457,10 +469,39 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
       wheelEl.current = plot
     }
     const map = mapGl()
-    if (!map || map === clickMap.current) return
-    clickMap.current?.off('click', clearOnBlankClick)
-    map.on('click', clearOnBlankClick)
-    clickMap.current = map
+    if (!map) return
+    if (map !== clickMap.current) {
+      clickMap.current?.off('click', clearOnBlankClick)
+      map.on('click', clearOnBlankClick)
+      clickMap.current = map
+    }
+    if (countryMap.current && countryListener.current) {
+      countryMap.current.off('move', countryListener.current)
+      countryMap.current.off('resize', countryListener.current)
+    }
+    countryMap.current = map
+    const bounds = bgRegionGeo && bbox(bgRegionGeo.features)
+    if (!regionFilter && bounds) {
+      const [minX, minY, , maxY] = bounds
+      const update = () => {
+        const points = Array.from({ length: 33 }, (_, i) => {
+          const t = i / 32
+          const lon = (1 - t) ** 2 * (minX - 1.4) + 2 * (1 - t) * t * (minX - 8) + t ** 2 * (minX - 1.4)
+          const lat = (1 - t) * minY + t * maxY
+          return map.project({ lng: lon, lat })
+        })
+        const container = map.getContainer()
+        const zoomScale = 2 ** (map.getZoom() - defaultView.zoom)
+        setCountryArc({ path: points.map((p, i) => `${i ? 'L' : 'M'}${p.x} ${p.y}`).join(' '), width: container.clientWidth, height: container.clientHeight, size: 44 * zoomScale })
+      }
+      countryListener.current = update
+      map.on('move', update)
+      map.on('resize', update)
+      update()
+    } else {
+      countryListener.current = null
+      setCountryArc(null)
+    }
   }
 
   if (!geo || !fig) return <div className="map-empty">Loading map…</div>
@@ -468,9 +509,9 @@ export default function MapView({ level, geo, regionGeo, geoRegion, data, layer,
   return (
     <div className="map-wrap" ref={mapEl}>
       <div className="map-stage">
-      {!regionFilter && (
-        <svg className="country-overlay" viewBox="0 0 130 460" aria-hidden>
-          <CountryArc size={31} d="M 112 445 Q -48 230 112 15" />
+      {!regionFilter && countryArc && (
+        <svg className="country-overlay" viewBox={`0 0 ${countryArc.width} ${countryArc.height}`} aria-hidden>
+          <CountryArc size={countryArc.size} d={countryArc.path} />
         </svg>
       )}
       {regionFilter && (
