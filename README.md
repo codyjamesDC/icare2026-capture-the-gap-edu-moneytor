@@ -108,23 +108,75 @@ These results support three policy recommendations: request budgets, obligations
 
 ## 7. Setup and Installation Guide
 
-**Requirements:** Python 3.14, Node.js 22.12 or newer, npm, and the supplied `data/` files. From the repository root:
+Run the dashboard on your own computer. The first setup needs an internet connection to install software; after that, the dashboard opens at a local address in your browser.
 
-```bash
-python3 -m venv .venv
-.venv/bin/python -m pip install -r requirements.txt
-.venv/bin/python -m pipeline.fetch_boundaries   # if boundaries are not yet present
-.venv/bin/python -m pipeline.build_sefwatch
-.venv/bin/python -m pytest -q
+**Before you start:** Install Python **3.14** and Node.js **22.12 or newer** (Node.js includes npm). Make sure you have the complete project folder, including `data/`. Open a terminal in the project folder—the folder containing this README and `requirements.txt`. Run each step below in order. These commands are for Linux and macOS; Windows PowerShell commands are below.
+
+### Linux and macOS
+
+1. Install the Python packages. This may take a few minutes.
+
+   ```bash
+   python3.14 -m venv .venv
+   .venv/bin/python -m pip install -r requirements.txt
+   ```
+
+2. Prepare the data. If `data/External/boundaries/` is missing, download the map files first:
+
+   ```bash
+   .venv/bin/python -m pipeline.fetch_boundaries
+   ```
+
+   Then create the dashboard's processed data in `outputs/`:
+
+   ```bash
+   .venv/bin/python -m pipeline.build_sefwatch
+   ```
+
+3. Build the browser interface. `cd ..` returns you to the main project folder.
+
+   ```bash
+   cd web
+   npm ci
+   npm run build
+   cd ..
+   ```
+
+4. Start the dashboard. Leave this terminal open while you use it.
+
+   ```bash
+   .venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
+   ```
+
+### Windows PowerShell
+
+Open PowerShell in the main project folder and run these steps in order:
+
+```powershell
+py -3.14 -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+If `data/External/boundaries/` is missing, download the map files:
+
+```powershell
+.\.venv\Scripts\python.exe -m pipeline.fetch_boundaries
+```
+
+Create the processed data, build the browser interface, and start the dashboard:
+
+```powershell
+.\.venv\Scripts\python.exe -m pipeline.build_sefwatch
 cd web
 npm ci
 npm run build
-npm run lint
 cd ..
-.venv/bin/uvicorn api.main:app --host 127.0.0.1 --port 8000
+.\.venv\Scripts\uvicorn.exe api.main:app --host 127.0.0.1 --port 8000
 ```
 
-Open `http://127.0.0.1:8000/` for the full dashboard (served from `web/dist/` alongside the JSON API) and `http://127.0.0.1:8000/docs` for interactive API docs. For frontend development with hot reload, keep the FastAPI server running on port `8000` and run `npm run dev` inside `web/`. For more setup detail, see [docs/SETUP.md](docs/SETUP.md).
+**Open the dashboard:** Visit [http://127.0.0.1:8000/](http://127.0.0.1:8000/) in your browser. If it opens, setup is complete. Keep the terminal running while using or recording the app; press **Ctrl+C** there to stop it. On later visits, open a terminal in the main project folder and run only the start command for your operating system. Rebuild the data and browser interface only after their files change.
+
+If the page says the data service could not be reached, check that the start command is still running and that the data preparation step finished without an error. If the browser shows an API response or a missing page instead of the dashboard, repeat the browser interface build step. For developer checks and more detail, see [docs/SETUP.md](docs/SETUP.md).
 
 ## 8. Data Source(s)
 
