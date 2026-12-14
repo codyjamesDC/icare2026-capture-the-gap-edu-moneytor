@@ -34,7 +34,7 @@ const ROTATE_STEP = 30
 const MAX_ZOOM = 12
 const MIN_TILT = 0.35
 const LABEL_ZOOM = 1.8
-const REGION_HEIGHT = 0.5 // a region's map rises to this when it opens; the national map starts flat
+const DEFAULT_HEIGHT = 0.6 // both map levels rise to the default 60% height
 const RISE_MS = 900
 const RISE_DELAY_MS = 350 // let the zoom-in finish first
 const WALL_LIGHT = [84, 68, 50] // percent of the top colour kept on lit, middle and shaded walls
@@ -48,7 +48,7 @@ const shadeStep = (id: string) => [...id].reduce((a, c, i) => a + Number(c) * (i
 export default function Map3D({ level, geo, regionFilter, data, indicator, meta, highlightGroup, selectedPsgc, onRegion, onLgu }: Props) {
   const [rotation, setRotation] = useState(0)
   const [tilt, setTilt] = useState(DEFAULT_TILT)
-  const [elevation, setElevation] = useState(0) // height slider, 0 (flat) to 1
+  const [elevation, setElevation] = useState(0) // animate from flat to the default 60% height
   const rise = useRef({ frame: 0, done: false })
   const [camera, setCamera] = useState<Camera>(HOME)
   const [svg, setSvg] = useState<SVGSVGElement | null>(null)
@@ -72,8 +72,8 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
     return buildScene(features, valueOf, rotation, elevation, tilt, true)
   }, [features, data, max, rotation, elevation, tilt])
 
-  // On opening a region, its shapes rise from flat so the meaning of height is visible.
-  const canRise = level === 'lgu' && data !== null
+  // Animate the national map and each selected region from flat when opened in 3D.
+  const canRise = data !== null
   useEffect(() => {
     const state = rise.current
     if (!canRise || state.done) return
@@ -81,7 +81,7 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
     const start = performance.now() + (still ? 0 : RISE_DELAY_MS)
     const step = (now: number) => {
       const t = still ? 1 : Math.max(0, Math.min(1, (now - start) / RISE_MS))
-      setElevation(REGION_HEIGHT * (1 - Math.pow(1 - t, 3)))
+      setElevation(DEFAULT_HEIGHT * (1 - Math.pow(1 - t, 3)))
       if (t < 1) state.frame = requestAnimationFrame(step)
       else state.done = true
     }
@@ -232,7 +232,7 @@ export default function Map3D({ level, geo, regionFilter, data, indicator, meta,
     const zoom = Math.max(1, Math.min(MAX_ZOOM, c.zoom * factor))
     return zoom === 1 ? HOME : { ...c, zoom }
   })
-  const reset = () => { setRotation(0); setTilt(DEFAULT_TILT); setCamera(HOME); setHeight(level === 'lgu' ? REGION_HEIGHT : 0) }
+  const reset = () => { setRotation(0); setTilt(DEFAULT_TILT); setCamera(HOME); setHeight(DEFAULT_HEIGHT) }
   const rotate = (by: number) => { setRotation((r) => (r + by) % 360); setCamera((c) => ({ ...c, x: 0, y: 0 })) }
 
   const placeName = level === 'region' ? 'Philippines' : meta.regions.find((r) => r.region_code === regionFilter)?.region_short ?? null
